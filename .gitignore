@@ -1,0 +1,14 @@
+# Node.js
+node_modules/
+npm-debug.log
+.env
+
+# Logs
+logs/
+*.log
+
+# Misc
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+.vscode/

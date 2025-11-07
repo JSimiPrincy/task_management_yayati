@@ -6,7 +6,7 @@ const {
     updateTask,
     deleteTask,
 } = require('../controllers/taskController');
-const { protect, checkTaskOwnership } = require('../middleware/auth');
+const { protect, checkTaskOwnershipOrTeamMembership } = require('../middleware/auth'); // Updated middleware
 const { validateCreateTask, validateUpdateTask } = require('../validators/taskValidator');
 
 const router = express.Router();
@@ -17,8 +17,8 @@ router.route('/')
     .get(protect, getTasks); // Get all tasks for the authenticated user
 
 router.route('/:task_id')
-    .get(protect, checkTaskOwnership, getTaskById)    // Get a single task (must own)
-    .put(protect, checkTaskOwnership, validateUpdateTask, updateTask) // Update a task (must own)
-    .delete(protect, checkTaskOwnership, deleteTask); // Delete a task (must own)
+    .get(protect, checkTaskOwnershipOrTeamMembership, getTaskById)    // Get a single task (must own or be team member)
+    .put(protect, checkTaskOwnershipOrTeamMembership, validateUpdateTask, updateTask) // Update a task (must own or be team member)
+    .delete(protect, checkTaskOwnershipOrTeamMembership, deleteTask); // Delete a task (must own or be team member)
 
 module.exports = router;

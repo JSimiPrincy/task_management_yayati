@@ -19,11 +19,15 @@ app.use(express.json());
 const userRoutes = require('./routes/userRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const teamRoutes = require('./routes/teamRoutes'); // NEW
+const commentRoutes = require('./routes/commentRoutes'); // NEW
 
 // Mount routes
 app.use('/api/users', userRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/teams', teamRoutes); // NEW
+app.use('/api', commentRoutes); // NEW - mounting comments directly at /api/comments or /api/tasks/:task_id/comments
 
 // Catch-all for undefined routes
 app.use((req, res, next) => {

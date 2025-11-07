@@ -1,5 +1,6 @@
 const Task = require('../models/Task');
 const { invalidateLeaderboardCache } = require('../cache/leaderboardCache');
+const mongoose = require('mongoose'); // Added for types
 
 /**
  * Creates a new task.
@@ -15,22 +16,27 @@ const createTask = async (taskData) => {
 /**
  * Fetches tasks based on filters and pagination for a specific user.
  * @param {string} userId - ID of the user whose tasks to fetch.
- * @param {Object} filters - Filter criteria (status, priority, dueDateBefore, dueDateAfter).
+ * @param {Object} filters - Filter criteria (status, priority, dueDateBefore, dueDateAfter, team).
  * @param {Object} pagination - Pagination options (skip, limit).
  * @returns {Promise<{tasks: Array<Task>, totalTasks: number}>} Paginated tasks and total count.
  */
 const getTasksByUserId = async (userId, filters, pagination) => {
-    const query = { assigned_user_id: userId };
+    const query = { assigned_user_id: new mongoose.Types.ObjectId(userId) }; // Ensure assigned to this user
 
     if (filters.status) query.status = filters.status;
     if (filters.priority) query.priority = filters.priority;
     if (filters.dueDateBefore) query.due_date = { ...query.due_date, $lte: new Date(filters.dueDateBefore) };
     if (filters.dueDateAfter) query.due_date = { ...query.due_date, $gte: new Date(filters.dueDateAfter) };
+    // NEW: Filter by team
+    if (filters.team) query.team = new mongoose.Types.ObjectId(filters.team);
+
 
     const tasks = await Task.find(query)
                             .sort({ created_at: -1 })
                             .skip(pagination.skip)
-                            .limit(pagination.limit);
+                            .limit(pagination.limit)
+                            .populate('assigned_user_id', 'name email') // Populate assigned user
+                            .populate('team', 'name'); // Populate team name
 
     const totalTasks = await Task.countDocuments(query);
 
@@ -43,7 +49,9 @@ const getTasksByUserId = async (userId, filters, pagination) => {
  * @returns {Promise<Task|null>} The task or null if not found.
  */
 const getTaskById = async (taskId) => {
-    return await Task.findById(taskId);
+    return await Task.findById(taskId)
+                     .populate('assigned_user_id', 'name email')
+                     .populate('team', 'name');
 };
 
 /**
@@ -58,14 +66,14 @@ const updateTask = async (taskId, updateData, expectedVersion = null) => {
     let query = { _id: taskId };
     if (expectedVersion !== null) {
         query.version = expectedVersion;
-        updateData.$inc = { version: 1 }; // Increment version on successful update
-    } else {
-        updateData.$inc = { version: 1 }; // Always increment version
     }
+
+    // Always increment version even if no specific version provided, for simpler usage
+    const updateObj = { $set: updateData, $inc: { version: 1 } };
 
     const updatedTask = await Task.findOneAndUpdate(
         query,
-        { $set: updateData },
+        updateObj,
         { new: true, runValidators: true }
     );
 

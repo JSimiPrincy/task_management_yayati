@@ -12,6 +12,13 @@ const TaskSchema = new mongoose.Schema({
         trim: true,
         maxlength: 500,
     },
+    // NEW: tasks can now also be associated with a team
+    team: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Team',
+        required: false, // Make it optional for personal tasks, or required for team tasks
+        index: true
+    },
     assigned_user_id: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
@@ -38,7 +45,6 @@ const TaskSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
     },
-    // Optional: for optimistic locking or tracking changes
     version: {
         type: Number,
         default: 1

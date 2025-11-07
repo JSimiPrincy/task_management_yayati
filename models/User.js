@@ -23,6 +23,11 @@ const UserSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
     },
+    // NEW: Reference to teams the user is a member of
+    teams: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Team'
+    }]
 });
 
 // Hash password before saving
